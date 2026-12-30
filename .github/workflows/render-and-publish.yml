@@ -3,7 +3,8 @@ name: Render and Publish Quarto
 on:
   schedule:
     # Run every 15 minutes
-    - cron: '*/15 * * * *'
+    - cron: '1,16,31,46 * 30,31 12 *'
+    - cron: '1,16,31,46 0-13 1 1 *'
   # Allow manual trigger
   workflow_dispatch:
   # Also run on push to main branch
