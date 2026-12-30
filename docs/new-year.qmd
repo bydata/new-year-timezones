@@ -1,7 +1,7 @@
 ---
 title: "Is it New Year already?"
 params:
-  new_year: 2026
+  new_year: 2027
 format: 
   html:
     css: css/styles.css
