@@ -1,0 +1,41 @@
+name: New Year Ticker
+
+# Workaround for unreliable cron schedules: start once by hand, and it triggers
+# the render workflow every 15 minutes until Jan 1, 2027, 13:05 UTC.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: ticker
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Trigger render every 15 minutes
+        run: |
+          end=$(date -ud '2027-01-01 13:35' +%s)
+          stop=$(( $(date +%s) + 5 * 3600 ))
+
+          while [ "$(date +%s)" -lt "$end" ] && [ "$(date +%s)" -lt "$stop" ]; do
+            gh workflow run render-and-publish.yml --ref main || echo "::warning::Trigger failed"
+            # Sleep until the next minute 1, 16, 31 or 46
+            sleep $(( 900 - ($(date +%s) - 60) % 900 ))
+          done
+
+          # Hand over to a new run before the 6-hour job limit
+          if [ "$(date +%s)" -lt "$end" ]; then
+            for i in 1 2 3 4 5; do
+              gh workflow run ticker.yml --ref main && exit 0
+              sleep 30
+            done
+            exit 1
+          fi
