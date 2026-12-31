@@ -190,7 +190,7 @@ if (!dir.exists("plots")) dir.create("plots")
 ggsave(file.path("plots", filename))
 ```
 
-<img src="plots/`r filename`" width=700>
+<img src="plots/`r filename`" class="img-fluid" width="700" alt="Donut chart: share of the world population already in the New Year">
 
 <hr>
 
